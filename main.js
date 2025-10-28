@@ -34,6 +34,25 @@ app.get('/batsignal', (req, res) => {
     }
 });
 
+//Crypto Hash test
+function cryptoHash(key){
+    if (!key || crypto.createHash('sha256').update(key).digest('hex') !== VALID_HASH) {
+        return false;
+    }
+    return true
+}
+
+// Toggle Bat-signal function
+function toggleBatSignal(action) {
+    if (action === 'ON') {
+        batSignalStatus = true;
+    } else if (action === 'OFF') {
+        batSignalStatus = false;
+    }
+    return batSignalStatus;
+}
+
+
 // POST route to toggle Bat-signal
 app.post('/batsignal', (req, res) => {
     const { action, key } = req.body;
@@ -44,16 +63,20 @@ app.post('/batsignal', (req, res) => {
     }
 
     // Toggle Bat-signal
-    if (action === 'ON') {
-        batSignalStatus = true;
-        res.json({ success: true, message: "The Bat-signal is now ON. Batman is on his way!" });
-    } else if (action === 'OFF') {
-        batSignalStatus = false;
-        res.json({ success: true, message: "The Bat-signal is now OFF. Gotham is safe... for now." });
-    } else {
-        res.status(400).json({ success: false, message: "Invalid action. Use 'ON' or 'OFF'." });
-    }
-});
+    const status = toggleBatSignal(action);
+if (action === 'ON' || action === 'OFF') {
+    return res.json({
+        success: true,
+        message: `The Bat-signal is now ${action}!`,
+        status
+    });
+}
+
+    return res.status(400).json({
+        success: false,
+        message: "Invalid action. Use 'ON' or 'OFF'."
+    });
+    });
 
 // GET route to fetch a random Batman photo
 app.get('/batsignal/photo', (req, res) => {
@@ -91,3 +114,5 @@ app.get('/batsignal/photo', (req, res) => {
 app.listen(port, () => {
     console.log(`Batman API is running on http://localhost:${port}`);
 });
+
+module.exports = { cryptoHash, toggleBatSignal };
